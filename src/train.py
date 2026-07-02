@@ -13,18 +13,18 @@ from dataset import get_translation_dataloaders
 from callbacks import CheckpointSaver, MoveToDeviceCallback, TrackLoss, TrackExample, TrackBleu
 from architectures.machine_translation_transformer import MachineTranslationTransformer
 
-# Initialize configuration
+# 初始化配置
 import wandb
 from config import configs
-config_name='unofficial_single_gpu_config' # MODIFY THIS TO CHANGE CONFIGURATION
-wandb.init(config=configs[config_name],project="attention-is-all-you-need-paper", entity="bkoch4142")
+config_name='unofficial_single_gpu_config' # 修改这里以切换配置
+wandb.init(config=configs[config_name],project="attention-is-all-you-need-paper")
 
-# Configure Logging
+# 配置日志
 from utils.logconf import logging
 log = logging.getLogger(__name__)
 log.setLevel(logging.INFO)
 
-# Seed the Random Number Generators
+# 设置随机数生成器的种子
 import torch
 torch.manual_seed(0)
 import random
@@ -38,7 +38,7 @@ class TrainingApp:
 
         log.info('----- Training Started -----')
 
-        # Device handling
+        # 设备处理
         if wandb.config.DEVICE=='gpu':
             if not torch.cuda.is_available():
                 raise ValueError('GPU is not available.')
@@ -76,8 +76,8 @@ class TrainingApp:
         optimizer = optim.Adam(model.parameters(), betas=wandb.config.BETAS, eps=wandb.config.EPS)
         scheduler=CustomScheduler(optimizer, wandb.config.D_MODEL, wandb.config.N_WARMUP_STEPS)
         
-        # # The above scheduler's efficiency is highly influenced by dataset and batch size,
-        # # alternatively you can use the below configuration, which also works much better for overfit configs.
+        # # 上面的学习率调度器效果很大程度上受数据集和 batch size 影响，
+        # # 也可以改用下面的配置，它在过拟合配置中通常表现更好。
         # optimizer = optim.Adam(model.parameters(), lr=0.00001, betas=wandb.config.BETAS, eps=wandb.config.EPS)
         # scheduler=optim.lr_scheduler.OneCycleLR(optimizer, max_lr=0.0005, epochs=wandb.config.EPOCHS, steps_per_epoch=len(train_dl), pct_start=0.3)
         

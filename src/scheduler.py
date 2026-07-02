@@ -7,7 +7,7 @@ class CustomScheduler():
         self.cur_step = 0
         self.cur_lr=None
 
-        # Init LR right away
+        # 立即初始化学习率
         self.step()
 
     def step(self):

@@ -1,6 +1,6 @@
-# Attention Is All You Need Paper Implementation
+# Attention Is All You Need 论文实现
 
-This is my from-scratch implementation of the original transformer architecture from the following paper: [Vaswani, Ashish, et al. "Attention is all you need." Advances in neural information processing systems. 2017.](https://arxiv.org/abs/1706.03762)
+这是我从零实现的原始 Transformer 架构，参考论文为：[Vaswani, Ashish, et al. "Attention is all you need." Advances in neural information processing systems. 2017.](https://arxiv.org/abs/1706.03762)
 
 <a href=https://arxiv.org/pdf/1706.03762.pdf>
   <p align="center">
@@ -8,123 +8,115 @@ This is my from-scratch implementation of the original transformer architecture 
   </p>
 </a>
 
-## Table of Contents
-* [About](#about)
-* [Setup](#setup)
-  * [Environment](#environment)
-  * [Pretrained Models](#pretrained-models)
-* [Usage](#usage)
-  * [Training](#training)
-  * [Inference](#inference)
-* [Data](#data)
-* [Architecture](#architecture)
-* [Weights and Biases Logs](#weights-and-biases-logs)
-* [Citation](#citation)
-* [License](#license)
+## 目录
+* [关于](#关于)
+* [安装配置](#安装配置)
+  * [环境](#环境)
+  * [预训练模型](#预训练模型)
+* [使用方法](#使用方法)
+  * [训练](#训练)
+  * [推理](#推理)
+* [数据](#数据)
+* [架构](#架构)
+* [Weights and Biases 日志](#weights-and-biases-日志)
+* [引用](#引用)
+* [许可证](#许可证)
 
-
-# About
-*"We propose a new simple network architecture, the Transformer,
-based solely on attention mechanisms, dispensing with recurrence and convolutions
-entirely. " - Abstract*  
+# 关于
+*"我们提出了一种新的简单网络架构 Transformer，它完全基于注意力机制，摒弃了循环和卷积。" - 摘要*  
   
-Transformers came to be a groundbreaking advance in neural network architectures which revolutionized what we can do with NLP and beyond. To name a few applications consider the [application of BERT to Google search](https://blog.google/products/search/search-language-understanding-bert/) and GPT to [Github Copilot](https://copilot.github.com/). Those architectures are upgrades on the original transformer architecture described in this seminal paper. **The goal of this repository is to provide an implementation that is easy to follow and understand while reading the paper. Setup is easy and everything is runnable on CPU for learning purposes.**
+Transformer 是神经网络架构中的一项突破性进展，极大改变了 NLP 以及更多领域能完成的任务。举几个例子，可以看看 [BERT 在 Google 搜索中的应用](https://blog.google/products/search/search-language-understanding-bert/)，以及 GPT 在 [Github Copilot](https://copilot.github.com/) 中的应用。这些架构都是对这篇开创性论文中原始 Transformer 架构的升级。**本仓库的目标是在阅读论文时提供一个容易跟随和理解的实现。环境配置较简单，并且为了学习目的，所有内容都可以在 CPU 上运行。**
 
+✓ 高度可自定义的配置和训练循环  
+✓ 可在 CPU 和 GPU 上运行  
+✓ 集成 W&B，用于详细记录各类指标  
+✓ 提供预训练模型及其训练细节  
+✓ 梯度累积  
+✓ 标签平滑  
+✓ BPE 和 WordLevel 分词器  
+✓ 动态批处理  
+✓ 批量数据集处理  
+✓ 训练过程中计算 BLEU 分数  
+✓ 记录架构中每一步的维度  
+✓ 每个 epoch 后展示一个样例的翻译进展  
+✓ 教程 notebook
 
-✔️ Highly customizable configuration and training loop  
-✔️ Runnable on CPU and GPU  
-✔️ W&B integration for detailed logging of every metric  
-✔️ Pretrained models and their training details  
-✔️ Gradient Accumulation  
-✔️ Label smoothing  
-✔️ BPE and WordLevel Tokenizers  
-✔️ Dynamic Batching  
-✔️ Batch Dataset Processing  
-✔️ Bleu-score calculation during training  
-✔️ Documented dimensions for every step of the architecture  
-✔️ Shown progress of translation for an example after every epoch  
-✔️ Tutorial notebook
+# 安装配置
 
-# Setup
-
-## Environment
-Using Miniconda/Anaconda:
+## 环境
+使用 Miniconda/Anaconda：
 1. `cd path_to_repo`
 2. `conda env create`
 3. `conda activate attention-is-all-you-need-paper`
 
-***Note**: Depending on your GPU you might need to switch cudatoolkit to version 10.2*
+***注意**：根据你的 GPU 情况，可能需要将 cudatoolkit 切换到 10.2 版本。*
 
-## Pretrained Models
-To download the pretrained model and tokenizer run:
+## 预训练模型
+运行下面的命令下载预训练模型和分词器：
 ```
 python scripts/download_pretrained.py
 ```
-***Note**: If prompted about wandb setting select option 3*
+***注意**：如果 wandb 设置提示你选择，请选择选项 3。*
 
-You can see all the information and results for pretrained models at this [project link](https://wandb.ai/bkoch4142/attention-is-all-you-need-paper/runs/1rbhz2as?workspace=user-bkoch4142).
+你可以在这个 [项目链接](https://wandb.ai/bkoch4142/attention-is-all-you-need-paper/runs/1rbhz2as?workspace=user-bkoch4142) 查看预训练模型的所有信息和结果。
 
-# Usage
+# 使用方法
 
-## Training 
-Before starting training you can either **choose a configuration out of available ones or create your own** inside a single file `src/config.py`. The available parameters to customize, sorted by categories, are:
+## 训练
+开始训练前，你可以在 `src/config.py` 这一个文件中**选择已有配置，或者创建自己的配置**。可自定义参数按类别整理如下：
 
-- **Run** 🚅:
-   - RUN_NAME - Name of a training run
-   - RUN_DESCRIPTION - Description of a training run
-   - RUNS_FOLDER_PTH - Saving destination of a training run
-- **Data** 🔡:
-   - DATASET_SIZE - Number of examples you want to include from WMT14 en-de dataset (max 4,500,000)
-   - TEST_PROPORTION - Test set proportion
-   - MAX_SEQ_LEN - Maximum allowed sequence length
-   - VOCAB_SIZE - Size of the vocabulary (good choice is dependant on the tokenizer)
-   - TOKENIZER_TYPE - 'wordlevel' or 'bpe'
-- **Training** 🏋️‍♂️:
-   - BATCH_SIZE - Batch size
-   - GRAD_ACCUMULATION_STEPS - Over how many batches to accumulate gradients before optimizing the parameters
-   - WORKER_COUNT - Number of workers used in dataloaders
-   - EPOCHS - Number of epochs
-- **Optimizer** 📉:
-   - BETAS - Adam beta parameter
-   - EPS - Adam eps parameter
-- **Scheduler** ⏲️:
-   - N_WARMUP_STEPS - How many warmup steps to use in the scheduler
-- **Model** 🤖:
-   - D_MODEL - Model dimension 
-   - N_BLOCKS - Number of encoder and decoder blocks
-   - N_HEADS - Number of heads in the Multi-Head attention mechanism
-   - D_FF - Dimension of the Position Wise Feed Forward network 
-   - DROPOUT_PROBA - Dropout probability
-- **Other** 🧰:
-   - DEVICE - 'gpu' or 'cpu'
-   - MODEL_SAVE_EPOCH_CNT - After how many epochs to save a model checkpoint
-   - LABEL_SMOOTHING - Whether to apply label smoothing
+- **运行**：
+   - RUN_NAME - 训练 run 的名称
+   - RUN_DESCRIPTION - 训练 run 的描述
+   - RUNS_FOLDER_PTH - 训练 run 的保存位置
+- **数据**：
+   - DATASET_SIZE - 希望从 WMT14 en-de 数据集中使用的样本数量（最大 4,500,000）
+   - TEST_PROPORTION - 测试集比例
+   - MAX_SEQ_LEN - 允许的最大序列长度
+   - VOCAB_SIZE - 词表大小（合适的取值取决于分词器）
+   - TOKENIZER_TYPE - `'wordlevel'` 或 `'bpe'`
+- **训练**：
+   - BATCH_SIZE - 批大小
+   - GRAD_ACCUMULATION_STEPS - 优化参数前，需要累积多少个 batch 的梯度
+   - WORKER_COUNT - dataloader 中使用的 worker 数量
+   - EPOCHS - epoch 数量
+- **优化器**：
+   - BETAS - Adam 的 beta 参数
+   - EPS - Adam 的 eps 参数
+- **学习率调度器**：
+   - N_WARMUP_STEPS - 学习率调度器使用的 warmup step 数量
+- **模型**：
+   - D_MODEL - 模型维度
+   - N_BLOCKS - encoder 和 decoder block 的数量
+   - N_HEADS - Multi-Head Attention 中 head 的数量
+   - D_FF - Position Wise Feed Forward 网络的维度
+   - DROPOUT_PROBA - dropout 概率
+- **其他**：
+   - DEVICE - `'gpu'` 或 `'cpu'`
+   - MODEL_SAVE_EPOCH_CNT - 每隔多少个 epoch 保存一次模型 checkpoint
+   - LABEL_SMOOTHING - 是否使用标签平滑
 
-Once you decide on the configuration **edit the config_name in train.py** and do:
+决定配置后，**修改 `train.py` 中的 config_name**，然后运行：
 ```
 $ cd src
 $ python train.py
 ```
-## Inference
-For inference I created a simple app with [Streamlit](https://streamlit.io/) which runs in your browser. Make sure to train or download the pretrained models beforehand. The app looks at the `model` directory for model and tokenizer checkpoints.
+
+## 推理
+推理部分使用 [Streamlit](https://streamlit.io/) 创建了一个可以在浏览器中运行的简单应用。请先训练模型或下载预训练模型。这个应用会在 `model` 目录中查找模型和分词器 checkpoint。
 ```
 $ streamlit run app/inference_app.py
 ```
 
-
-
 https://user-images.githubusercontent.com/57716666/144402132-37566499-f79e-4828-857a-2c2b820f2094.mp4
 
+# 数据
 
+本项目使用与论文相同的 WMT 2014 数据进行英译德任务。数据集包含大约 4,500,000 个句子对，但如果你想降低规模、更快看到一些结果，也可以手动指定数据集大小。**训练启动时，数据集会被自动下载、预处理、分词，并创建 dataloader。** 此外，项目使用自定义 batch sampler 进行动态批处理，并把长度相近的句子 padding 到一起，从而加快训练速度。HuggingFace datasets 和 tokenizers 用于快速完成这些处理。
 
+# 架构
 
-# Data 
-
-Same WMT 2014 data is used for the English-to-German translation task. Dataset contains about 4,500,000 sentence pairs but you can manually specify the dataset size if you want to lower it and see some results faster. **When training is initiated the dataset is automatically downloaded, preprocessed, tokenized and dataloaders are created.** Also, a custom batch sampler is used for dynamic batching and padding of sentences of similar lengths which speeds up training. HuggingFace 🤗 datasets and tokenizers are used to achieve this very fast.
-
-
-# Architecture 
-The original transformer architecture presented in this paper consists of an encoder and decoder part purposely included to match the seq2seq problem type of machine translation. There are also encoder-only (e.g. BERT) and decoder-only (e.g. GPT) transformer architectures, those won't be covered here. One of the main features of transformers , in general, is parallelized sequence processing which RNN's lack. Main ingredient here is the [attention mechanism](https://arxiv.org/abs/1409.0473) which enables creating modified word representations (attention representations) that take into account the word's meaning in relation to other words in a sequence (e.g. the word "bank" can represent a financial institution or land along the edge of a river as in "river bank"). Depending on how we think about a word we may choose to represent it differently. This transcends the limits of traditional word embeddings.
+论文中提出的原始 Transformer 架构由 encoder 和 decoder 两部分组成，这是为了匹配机器翻译这种 seq2seq 问题。也存在 encoder-only（例如 BERT）和 decoder-only（例如 GPT）的 Transformer 架构，但这里不会覆盖这些内容。一般来说，Transformer 的一个重要特点是可以并行处理序列，而 RNN 缺少这种能力。这里的核心组成是 [attention mechanism](https://arxiv.org/abs/1409.0473)，它可以创建经过修改的词表示（attention representation），并在表示一个词时考虑它和序列中其他词之间的关系。例如，单词 "bank" 在 "river bank" 中表示河岸，而在另一些语境中可以表示金融机构。我们对一个词的理解不同，它的表示也应该不同。这突破了传统词嵌入的限制。
 
 <a>
   <p align="center">
@@ -132,14 +124,14 @@ The original transformer architecture presented in this paper consists of an enc
   </p>
 </a>
 
-**For a detailed walkthrough of the architecture check the `notebooks/tutorial.ipynb`**
+**如果想详细了解架构实现，请查看 `notebooks/tutorial.ipynb`。**
 
-## Weights and Biases Logs
-[Weights and Biases](https://wandb.ai/site) is a very powerful tool for MLOps. I integrated it with this project to automatically provide very useful logs and visualizations when training. In fact, you can take a look at how the training looked for the pretrained models at this [project link](https://wandb.ai/bkoch4142/attention-is-all-you-need-paper/runs/1rbhz2as?workspace=user-bkoch4142). All logs and visualizations are synced real time to the cloud. 
+## Weights and Biases 日志
+[Weights and Biases](https://wandb.ai/site) 是一个非常强大的 MLOps 工具。我将它集成到本项目中，用于在训练时自动提供很有用的日志和可视化。实际上，你可以通过这个 [项目链接](https://wandb.ai/bkoch4142/attention-is-all-you-need-paper/runs/1rbhz2as?workspace=user-bkoch4142) 查看预训练模型的训练过程。所有日志和可视化都会实时同步到云端。
 
 ![](other/logs_example.jpg)
 
-When you start training you will be asked:
+开始训练时，会出现下面的提示：
 ```
 wandb: (1) Create W&B account
 wandb: (2) Use an existing W&B account
@@ -147,12 +139,10 @@ wandb: (3) Don't visualize my results
 wandb: Enter your choice: 
 ```
 
-For creating and syncing the visualizations to the cloud you will need a **W&B account**. Creating an account and using it won't take you more than a minute and it's free. If you don't want to visualize results select option 3.
+如果要创建可视化并同步到云端，你需要一个 **W&B 账号**。创建账号并使用它不会超过一分钟，而且是免费的。如果不想可视化结果，请选择选项 3。
 
-
-
-## Citation
-Please use this bibtex if you want to cite this repository:
+## 引用
+如果你想引用这个仓库，请使用下面的 bibtex：
 ```
 @misc{Koch2021attentionisallyouneed,
   author = {Koch, Brando},
@@ -164,13 +154,7 @@ Please use this bibtex if you want to cite this repository:
 }
 ```
 
-## License
-This repository is under an MIT License
+## 许可证
+本仓库使用 MIT License。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/bkoch4142/attention-is-all-you-need-paper/blob/master/LICENSE)
-
-
-
-
-
-

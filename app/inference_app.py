@@ -1,4 +1,4 @@
-# Handle importing from src and models
+# 处理从 src 和 models 导入模块
 import sys
 import os
 file_dir_pth = os.path.dirname(os.path.abspath(__file__))
@@ -6,14 +6,14 @@ models_dir_pth = os.path.join(os.path.dirname(file_dir_pth), 'models')
 src_path=os.path.join(os.path.dirname(file_dir_pth),'src')
 sys.path.append(src_path)
 
-# Imports
+# 导入依赖
 from architectures.machine_translation_transformer import MachineTranslationTransformer
 from tokenizers import Tokenizer
 import streamlit as st
 from glob import glob
 import torch
 
-# Configure streamlit layout
+# 配置 Streamlit 页面布局
 st.title("Transformer Inference App")
 
 models=[os.path.basename(pth) for pth in glob(os.path.join(models_dir_pth,'*.pt'))]
@@ -32,12 +32,13 @@ n_heads=st.sidebar.number_input("n_heads", step=int(), value=8)
 vocab_size=st.sidebar.number_input("vocab_size", step=int(), value=60000)
 d_ff=st.sidebar.number_input("d_ff", step=int(), value=2048)
 device=st.sidebar.radio("Device", ("CPU", "GPU"))
+show_special_tokens=st.sidebar.checkbox("Show special tokens", value=False)
 
 
 @st.cache
 def load_models(model_pth):
 
-    # Load the model from checkpoint
+    # 从检查点加载模型
     model = MachineTranslationTransformer( 
         d_model=d_model,
         n_blocks=n_blocks,
@@ -66,6 +67,7 @@ if btn:
     out=model.translate(
         text, 
         tokenizer,
+        skip_special_tokens=not show_special_tokens,
     )
 
     st.write(out)

@@ -42,8 +42,8 @@ class TranslationDataset(Dataset):
 class CustomBatchSampler(Sampler):
     def __init__(self, dataset, batch_size):
 
-        # Dataset is already sorted so just chunk indices
-        # into batches of indices for sampling
+        # 数据集已经排好序，因此只需将索引切分成多个批次，
+        # 作为采样用的索引批次
         self.batch_size=batch_size
         self.indices=range(len(dataset))
         self.batch_of_indices=list(chunk(self.indices, self.batch_size))
@@ -68,7 +68,7 @@ def get_data(example_cnt):
 
 def preprocess_data(data, tokenizer, max_seq_len, test_proportion):
 
-    # Tokenize
+    # 分词
     def tokenize(example):
         return {
             'translation_src': tokenizer.encode(example['translation_src']).ids,
@@ -76,7 +76,7 @@ def preprocess_data(data, tokenizer, max_seq_len, test_proportion):
         }
     data=data.map(tokenize)
 
-    # Compute sequence lengths
+    # 计算序列长度
     def sequence_length(example):
         return {
             'length_src': [len(item) for item in example['translation_src']],
@@ -84,15 +84,15 @@ def preprocess_data(data, tokenizer, max_seq_len, test_proportion):
         }
     data=data.map(sequence_length, batched=True, batch_size=10000)
 
-    # Filter by sequence lengths
+    # 按序列长度过滤
     def filter_long(example):
         return example['length_src']<= max_seq_len and example['length_trg']<=max_seq_len
     data=data.filter(filter_long)
 
-    # Split 
+    # 划分数据集
     data=data.train_test_split(test_size=test_proportion)
 
-    # Sort each split by length for dynamic batching (see CustomBatchSampler)
+    # 按长度对每个划分排序，用于动态批处理（见 CustomBatchSampler）
     data['train']=data['train'].sort('length_src', reverse=True)
     data['test']=data['test'].sort('length_src', reverse=True)
 
@@ -117,7 +117,7 @@ def get_translation_dataloaders(
     elif tokenizer_type == 'bpe':
         tokenizer=get_tokenizer_bpe(data, vocab_size)
 
-    # Save tokenizers
+    # 保存分词器
     tokenizer.save(tokenizer_save_pth)
 
     data=preprocess_data(data, tokenizer, max_seq_len, test_proportion)
@@ -126,15 +126,15 @@ def get_translation_dataloaders(
         wandb.run.summary['train_len']=len(data['train'])
         wandb.run.summary['val_len']=len(data['test'])
 
-    # Create pytorch datasets
+    # 创建 PyTorch dataset
     train_ds=TranslationDataset(data['train'])
     val_ds=TranslationDataset(data['test'])
 
-    # Create a custom batch sampler
+    # 创建自定义批次采样器
     custom_batcher_train = CustomBatchSampler(train_ds, batch_size)
     custom_batcher_val= CustomBatchSampler(val_ds, batch_size)
 
-    # Create pytorch dataloaders
+    # 创建 PyTorch dataloader
     train_dl=DataLoader(train_ds, collate_fn=pad_collate_fn, batch_sampler=custom_batcher_train, pin_memory=True)
     val_dl=DataLoader(val_ds, collate_fn=pad_collate_fn, batch_sampler=custom_batcher_val, pin_memory=True)
 

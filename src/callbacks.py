@@ -7,7 +7,7 @@ import numpy as np
 from tokenizers import Tokenizer
 from nltk.translate.bleu_score import corpus_bleu
 
-# Configure Logging
+# 配置日志
 import wandb
 import logging
 log = logging.getLogger(__name__)
@@ -19,12 +19,12 @@ class CheckpointSaver():
         self.epoch_cnt = epoch_cnt
     
     def after_epoch(self):
-        # Save model every 'epoch_cnt' epochs
+        # 每隔 'epoch_cnt' 个 epoch 保存一次模型
         if not self.learner.model.training and self.learner.epoch_idx % self.epoch_cnt == 0:
             epoch_ckpt_pth=os.path.join(wandb.config.RUNS_FOLDER_PTH,wandb.config.RUN_NAME,f'model_ckpt_epoch{self.learner.epoch_idx}.pt')
             torch.save(self.learner.model.state_dict(), epoch_ckpt_pth)
     
-        # Save best model
+        # 保存最佳模型
         best_model_ckpt_pth=os.path.join(wandb.config.RUNS_FOLDER_PTH,wandb.config.RUN_NAME,f'model_ckpt_best.pt')
         torch.save(self.learner.best_model_state_dict, best_model_ckpt_pth)
 
@@ -36,17 +36,17 @@ class TrackExample():
         self.tokenizer = Tokenizer.from_file(tokenizer_pth)
         self.table=wandb.Table(columns=['train_x','train_y','train_y_pred','val_x','val_y','val_y_pred'])
         
-        # Extract a training set example
+        # 提取一个训练集样例
         x_train,y_train=next(iter(self.learner.train_dl))
         train_example_x=x_train[0].numpy()
         train_example_y=y_train[0].numpy()
 
-        # Extract a validation set example
+        # 提取一个验证集样例
         x_val,y_val=next(iter(self.learner.val_dl))
         val_example_x=x_val[0].numpy()
         val_example_y=y_val[0].numpy()
 
-        # Convert to text
+        # 转换为文本
         self.train_example_x_text=self.tokenizer.decode(train_example_x, skip_special_tokens=False)
         self.train_example_y_text=self.tokenizer.decode(train_example_y, skip_special_tokens=False)
 
@@ -140,7 +140,7 @@ class TrackLoss():
         loss = loss.detach().cpu()
         self.loss_sum += loss
 
-        # Tracking train loss by batch
+        # 按批次跟踪训练 loss
         if self.learner.model.training:
             wandb.log({'batch':self.learner.batch_idx}, step=self.learner.cur_step)
             wandb.log({'epoch':self.learner.epoch_idx}, step=self.learner.cur_step)
@@ -152,11 +152,11 @@ class TrackLoss():
 
     def after_epoch(self):
 
-        # Calculate avg epoch loss
+        # 计算 epoch 平均 loss
         avg_loss = self.loss_sum/self.batch_cnt
         avg_loss=avg_loss.item()
 
-        # Log
+        # 记录日志
         if self.learner.model.training:
             log.info(f"Epoch: {self.learner.epoch_idx} | Training | Loss: {avg_loss:.5f}")
             wandb.log({'Loss_Avg/Train': avg_loss}, step=self.learner.cur_step)

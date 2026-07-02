@@ -6,21 +6,21 @@ import wandb
 
 root_logger = logging.getLogger()
 
-# Some libraries attempt to add their own root logger handlers. This is
-# getting rid of those
+# 一些库会尝试添加自己的根日志处理器。
+# 这里将它们清除掉
 for handler in list(root_logger.handlers):
     root_logger.removeHandler(handler)
 
-# Choose log format
+# 选择日志格式
 logfmt_str = "%(asctime)s %(levelname)-8s pid:%(process)d %(name)s:%(lineno)03d:%(funcName)s    %(message)s"
 
-# Create a console handler
+# 创建控制台处理器
 c_handler = logging.StreamHandler()
 c_handler.setLevel(logging.DEBUG)
 c_format=logging.Formatter(logfmt_str)
 c_handler.setFormatter(c_format)
 
-# Create a file handler
+# 创建文件处理器
 os.makedirs(os.path.join(wandb.config.RUNS_FOLDER_PTH,wandb.config.RUN_NAME), exist_ok=True)
 log_pth=os.path.join(wandb.config.RUNS_FOLDER_PTH,wandb.config.RUN_NAME,'log.txt')
 f_handler = logging.FileHandler(log_pth)
@@ -28,6 +28,6 @@ f_handler.setLevel(logging.DEBUG)
 f_format=logging.Formatter(logfmt_str)
 f_handler.setFormatter(f_format)
 
-# Add handlers to logger
+# 将处理器添加到日志记录器
 root_logger.addHandler(c_handler)
 root_logger.addHandler(f_handler)

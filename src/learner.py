@@ -4,7 +4,7 @@ import wandb
 import copy
 import logging
 
-# Configure Logging
+# 配置日志
 log = logging.getLogger(__name__)
 log.setLevel(logging.INFO)
 
@@ -36,8 +36,8 @@ class Learner:
         self.preds=self.model(self.xb,self.yb)
         self('before_loss')
         self.loss=self.loss_func(
-            self.preds.reshape(-1, self.preds.size(-1)), # Reshaping for loss
-            self.yb[:,1:].contiguous().view(-1) # Shifting right (without BOS)
+            self.preds.reshape(-1, self.preds.size(-1)), # 为计算 loss 调整形状
+            self.yb[:,1:].contiguous().view(-1) # 右移一位（去掉 BOS）
         )
         self('after_loss')
         if self.model.training:
