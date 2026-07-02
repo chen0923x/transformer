@@ -58,7 +58,7 @@ class CustomBatchSampler(Sampler):
 
 
 def get_data(example_cnt):
-    data=load_dataset('wmt14','de-en',split='train').shuffle(seed=42)
+    data=load_dataset('wmt/wmt14','de-en',split='train').shuffle(seed=42)
     data=data.select(range(example_cnt)) 
     data=data.flatten()
     data=data.rename_column('translation.de','translation_trg')
